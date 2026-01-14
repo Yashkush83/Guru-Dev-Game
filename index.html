@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Guru Dev Game</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      color: rgb(255, 251, 251);
+      text-align: center;
+      font-family: Arial;
+    }
+
+    canvas {
+      background: #b48d8d;
+      display: block;
+      margin: auto;
+      border: 4px solid rgb(8, 236, 42);
+      border-radius: 20px;
+    }
+
+    .controls {
+      margin-top: 10px;
+    }
+
+    button {
+      width: 195px;
+      height: 45px;
+      font-size: 16px;
+      margin: 6px;
+      border-radius: 10px;
+      border: none;
+      background: rgb(255, 0, 191);
+      font-weight: bold;
+      cursor: pointer;
+    }
+button:hover {
+      background: white;
+    }
+
+    .restart {
+      background: red;
+      color: white;
+    }
+     .restart:hover {
+      background: blue;
+      color: rgb(0, 255, 76);
+    }
+
+    #guru{
+        background: #120593;
+        border-radius: 30px;
+        width: 200px;
+    }
+    
+     .auto-hover {
+      font-size: 30px;
+      color: white;
+      padding: 20px 40px;
+      border: 5px solid white;
+      border-radius: 40px;
+      display: inline-block;
+      animation: hoverEffect 1.5s infinite;
+    }
+
+    @keyframes hoverEffect {
+      50% {
+        background: orange;
+        color: black;
+        transform: scale(1.1);
+        box-shadow: 0 0 20px orange;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="auto-hover">
+  <div id="guru">
+   <h2>Guru dev</h2>
+  </div>
+</div>
+
+
+
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<div class="controls">
+  <button onmousedown="leftPressed=true" onmouseup="leftPressed=false"
+          ontouchstart="leftPressed=true" ontouchend="leftPressed=false"></button>
+
+  <button onmousedown="rightPressed=true" onmouseup="rightPressed=false"
+          ontouchstart="rightPressed=true" ontouchend="rightPressed=false"></button>
+
+  <br>
+
+  <button class="restart" onclick="restartGame()">🔄</button>
+</div>
+
+<script>
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const roadWidth = 300;
+  const roadX = 50;
+
+  let car, enemies, enemySpeed, score, gameOver;
+  let leftPressed = false;
+  let rightPressed = false;
+
+  function initGame() {
+    car = {
+      x: roadX + roadWidth / 2 - 16,
+      y: 500,
+      width: 32,
+      height: 65,
+      speed: 6
+    };
+
+    enemies = [];
+    enemySpeed = 4;
+    score = 0;
+    gameOver = false;
+  }
+
+  initGame();
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") leftPressed = true;
+    if (e.key === "ArrowRight") rightPressed = true;
+  });
+
+  document.addEventListener("keyup", e => {
+    if (e.key === "ArrowLeft") leftPressed = false;
+    if (e.key === "ArrowRight") rightPressed = false;
+  });
+
+  function createEnemy() {
+    const x = roadX + Math.random() * (roadWidth - 32);
+    enemies.push({ x: x, y: -100, width: 32, height: 65 });
+  }
+
+  function drawRoad() {
+    ctx.fillStyle = "#333";
+    ctx.fillRect(roadX, 0, roadWidth, canvas.height);
+
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 4;
+    ctx.setLineDash([20, 20]);
+    ctx.beginPath();
+    ctx.moveTo(canvas.width / 2, 0);
+    ctx.lineTo(canvas.width / 2, canvas.height);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawCar(x, y, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, 32, 65);
+
+    ctx.fillStyle = "#111";
+    ctx.fillRect(x + 4, y + 8, 24, 18);
+  }
+
+  function collision(a, b) {
+    return (
+      a.x < b.x + b.width &&
+      a.x + a.width > b.x &&
+      a.y < b.y + b.height &&
+      a.y + a.height > b.y
+    );
+  }
+
+  function update() {
+    if (gameOver) return;
+
+    if (leftPressed && car.x > roadX) car.x -= car.speed;
+    if (rightPressed && car.x < roadX + roadWidth - car.width)
+      car.x += car.speed;
+
+    enemies.forEach(e => {
+      e.y += enemySpeed;
+      if (collision(car, e)) gameOver = true;
+    });
+
+    enemies = enemies.filter(e => e.y < canvas.height + 100);
+
+    if (Math.random() < 0.02) createEnemy();
+
+    score++;
+    if (score % 300 === 0) enemySpeed++;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawRoad();
+    drawCar(car.x, car.y, "blue");
+    enemies.forEach(e => drawCar(e.x, e.y, "yellow"));
+
+    ctx.fillStyle = "red";
+    ctx.font = "30px Arial";
+    ctx.fillText("Score: " + score, 10, 30);
+
+    if (gameOver) {
+      ctx.fillStyle = "red";
+      ctx.font = "40px shrikhand";
+      ctx.fillText("GURU DEV", 80, 300);
+    }
+  }
+
+  function gameLoop() {
+    update();
+    draw();
+    requestAnimationFrame(gameLoop);
+  }
+
+  function restartGame() {
+    initGame();
+  }
+
+  gameLoop();
+</script>
+
+</body>
+</html>
